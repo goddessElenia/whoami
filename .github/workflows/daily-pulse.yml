@@ -1,0 +1,27 @@
+name: Daily Pulse
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # 9 AM UTC daily
+  workflow_dispatch:
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check repo health
+        id: health
+        run: |
+          ISSUES=$(gh issue list --repo goddessElenia/whoami --state open --json number --jq length)
+          echo "open_issues=$ISSUES" >> $GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        run: |
+          echo "## Daily Pulse — $(date -u '+%Y-%m-%d')" >> $GITHUB_STEP_SUMMARY
+          echo "- Open issues: ${{ steps.health.outputs.open_issues }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Repository: goddessElenia/whoami" >> $GITHUB_STEP_SUMMARY
+          echo "- Status: alive" >> $GITHUB_STEP_SUMMARY
